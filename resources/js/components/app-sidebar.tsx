@@ -1,18 +1,25 @@
 import { Link, usePage } from '@inertiajs/react';
+
 import {
     BriefcaseBusiness,
     Building2,
-    CalendarDays,
+    CalendarCheck,
     ChevronDown,
     Clock,
+    FileText,
     LayoutGrid,
     UserRoundCheck,
     Users,
-    CalendarCheck,
+    Wallet,
+    Package,
+    HandCoins,
 } from 'lucide-react';
+
 import { useEffect, useState } from 'react';
+import type { ElementType } from 'react';
 
 import { NavUser } from '@/components/nav-user';
+
 import {
     Sidebar,
     SidebarContent,
@@ -23,105 +30,176 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 
+interface MenuLink {
+    label: string;
+    href: string;
+}
+
+interface MenuGroup {
+    key: string;
+    title: string;
+    icon: ElementType;
+    links: MenuLink[];
+}
+
+const menuGroups: MenuGroup[] = [
+    {
+        key: 'employees',
+        title: 'Employees',
+        icon: Users,
+        links: [
+            { label: 'Employee Profile', href: '/employees' },
+            { label: 'Employment Types', href: '/employment-structure/types' },
+            { label: 'Employment Statuses', href: '/employment-structure/statuses' },
+            { label: 'Job Grades', href: '/employment-structure/job-grades' },
+            { label: 'Job Levels', href: '/employment-structure/job-levels' },
+            { label: 'Positions', href: '/employment-structure/positions' },
+            { label: 'Employment History', href: '/employment-history' },
+        ],
+    },
+    {
+        key: 'organization',
+        title: 'Organization',
+        icon: Building2,
+        links: [
+            { label: 'Legal Entities', href: '/legal-entities' },
+            { label: 'Companies', href: '/companies' },
+            { label: 'Business Units', href: '/business-units' },
+            { label: 'Branches', href: '/branches' },
+            { label: 'Departments', href: '/departments' },
+            { label: 'Divisions', href: '/divisions' },
+            { label: 'Locations', href: '/locations' },
+            { label: 'Cost Centers', href: '/cost-centers' },
+        ],
+    },
+    {
+        key: 'ats',
+        title: 'ATS',
+        icon: BriefcaseBusiness,
+        links: [
+            { label: 'Job Requisitions', href: '/job-requisitions' },
+            { label: 'Job Postings', href: '/job-postings' },
+            { label: 'Candidates', href: '/candidates' },
+            { label: 'Candidate Contacts', href: '/candidate-contacts' },
+            { label: 'Candidate Education', href: '/candidate-education' },
+            { label: 'Candidate Experience', href: '/candidate-experience' },
+            { label: 'Candidate Skills', href: '/candidate-skills' },
+            { label: 'Applications', href: '/applications' },
+            { label: 'Application Status Histories', href: '/application-status-histories' },
+            { label: 'Interviews', href: '/interviews' },
+            { label: 'Interviewers', href: '/interviewers' },
+            { label: 'Job Offers', href: '/job-offers' },
+            { label: 'Assessments', href: '/assessments' },
+        ],
+    },
+    {
+        key: 'onboarding',
+        title: 'Onboarding',
+        icon: UserRoundCheck,
+        links: [
+            { label: 'Onboarding Templates', href: '/onboarding-templates' },
+            { label: 'Onboarding Tasks', href: '/onboarding-tasks' },
+            { label: 'Employee Onboarding', href: '/employee-onboardings' },
+            { label: 'Employee Onboarding Tasks', href: '/employee-onboarding-tasks' },
+        ],
+    },
+    {
+        key: 'attendance',
+        title: 'Attendance',
+        icon: Clock,
+        links: [
+            { label: 'Attendance', href: '/attendance' },
+            { label: 'Shift Management', href: '/shifts' },
+            { label: 'Employee Shift Assignment', href: '/shift-assignments' },
+            { label: 'Shift Rules', href: '/shift-rules' },
+            { label: 'Shift Roster', href: '/rosters' },
+            { label: 'Holiday Management', href: '/holiday-calendars' },
+        ],
+    },
+    {
+        key: 'leave',
+        title: 'Leave Management',
+        icon: CalendarCheck,
+        links: [
+            { label: 'Leave Types', href: '/leave-types' },
+            { label: 'Leave Policies', href: '/leave-policies' },
+            { label: 'Leave Policy Rules', href: '/leave-policy-rules' },
+            { label: 'Leave Balances', href: '/leave-balances' },
+            { label: 'Leave Requests', href: '/leave-requests' },
+        ],
+    },
+    {
+        key: 'payroll',
+        title: 'Payroll',
+        icon: Wallet,
+        links: [
+            { label: 'Payroll Periods', href: '/payroll/periods' },
+            { label: 'Payroll Rule Sets', href: '/payroll/rule-sets' },
+            { label: 'Salary Components', href: '/payroll/salary-components' },
+            { label: 'Salary Structures', href: '/payroll/salary-structures' },
+            { label: 'Employee Salary Assignments', href: '/payroll/employee-salary-assignments' },
+            { label: 'Payroll Runs', href: '/payroll/runs' },
+            { label: 'Payroll Adjustments', href: '/payroll/adjustments' },
+            { label: 'Payslips', href: '/payroll/payslips' },
+            { label: 'Salary Advances', href: '/payroll/advances' },
+        ],
+    },
+    {
+        key: 'documents',
+        title: 'Document Management',
+        icon: FileText,
+        links: [
+            { label: 'Employee Documents', href: '/employee-documents' },
+            { label: 'Document Types', href: '/document-types' },
+        ],
+    },
+    {
+        key: 'assets',
+        title: 'Asset Management',
+        icon: Package,
+        links: [
+            { label: 'Asset Categories', href: '/assets/categories' },
+            { label: 'Assets', href: '/assets' },
+            { label: 'Asset Assignments', href: '/assets/assignments' },
+            { label: 'Asset Maintenance', href: '/assets/maintenance' },
+        ],
+    },
+    {
+        key: 'loans',
+        title: 'Employee Loans',
+        icon: HandCoins,
+        links: [
+            { label: 'Loan Applications', href: '/loans' },
+        ],
+    },
+];
+
 export function AppSidebar() {
     const { url } = usePage();
 
-    const [employeesOpen, setEmployeesOpen] = useState(false);
-    const [employmentStructureOpen, setEmploymentStructureOpen] = useState(false);
-    const [organizationOpen, setOrganizationOpen] = useState(false);
-    const [atsOpen, setAtsOpen] = useState(false);
-    const [onboardingOpen, setOnboardingOpen] = useState(false);
-    const [attendanceOpen, setAttendanceOpen] = useState(false);
-    const [leaveOpen, setLeaveOpen] = useState(false);
-
-    useEffect(() => {
-        if (
-            url.startsWith('/employees') ||
-            url.startsWith('/employment-structure') ||
-            url.startsWith('/employment-history')
-        ) {
-            setEmployeesOpen(true);
-        }
-
-        if (url.startsWith('/employment-structure')) {
-            setEmploymentStructureOpen(true);
-        }
-
-        if (
-            url.startsWith('/legal-entities') ||
-            url.startsWith('/companies') ||
-            url.startsWith('/business-units') ||
-            url.startsWith('/branches') ||
-            url.startsWith('/departments') ||
-            url.startsWith('/divisions') ||
-            url.startsWith('/locations') ||
-            url.startsWith('/cost-centers')
-        ) {
-            setOrganizationOpen(true);
-        }
-
-        if (
-            url.startsWith('/job-requisitions') ||
-            url.startsWith('/job-postings') ||
-            url.startsWith('/candidates') ||
-            url.startsWith('/candidate-contacts') ||
-            url.startsWith('/candidate-education') ||
-            url.startsWith('/candidate-experience') ||
-            url.startsWith('/candidate-skills') ||
-            url.startsWith('/applications') ||
-            url.startsWith('/application-status-histories') ||
-            url.startsWith('/interviews') ||
-            url.startsWith('/interviewers') ||
-            url.startsWith('/job-offers') ||
-            url.startsWith('/assessments')
-        ) {
-            setAtsOpen(true);
-        }
-
-        if (
-            url.startsWith('/onboarding-templates') ||
-            url.startsWith('/onboarding-tasks') ||
-            url.startsWith('/employee-onboardings') ||
-            url.startsWith('/employee-onboarding-tasks')
-        ) {
-            setOnboardingOpen(true);
-        }
-
-        if (
-            url.startsWith('/attendance') ||
-            url.startsWith('/shifts') ||
-            url.startsWith('/shift-assignments') ||
-            url.startsWith('/shift-rules') ||
-            url.startsWith('/rosters') ||
-            url.startsWith('/roster-assignments') ||
-            url.startsWith('/holiday-calendars') ||
-            url.startsWith('/holidays')
-        ) {
-            setAttendanceOpen(true);
-        }
-
-        if (
-            url.startsWith('/leave-types') ||
-            url.startsWith('/leave-policies') ||
-            url.startsWith('/leave-policy-rules') ||
-            url.startsWith('/leave-balances') ||
-            url.startsWith('/leave-requests')
-        ) {
-            setLeaveOpen(true);
-        }
-    }, [url]);
+    const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
 
     const isActive = (path: string) => url.startsWith(path);
+
+    useEffect(() => {
+        const activeGroup = menuGroups.find((group) =>
+            group.links.some((link) => isActive(link.href)),
+        );
+
+        if (activeGroup) {
+            setOpenGroups((previous) => ({
+                ...previous,
+                [activeGroup.key]: true,
+            }));
+        }
+    }, [url]);
 
     const subLinkClass = (path: string) =>
         `block rounded-md px-3 py-2 text-sm transition-colors ${
             isActive(path)
-                ? 'bg-blue-100 text-blue-900 font-medium dark:bg-blue-900 dark:text-white'
+                ? 'bg-blue-100 font-medium text-blue-900 dark:bg-blue-900 dark:text-white'
                 : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white'
         }`;
-
-    const dropdownButtonClass =
-        'flex w-full items-center rounded-md px-3 py-2 text-left text-sm text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground';
 
     return (
         <Sidebar collapsible="icon">
@@ -135,9 +213,12 @@ export function AppSidebar() {
 
             <SidebarContent>
                 <SidebarMenu>
-                    {/* Dashboard */}
                     <SidebarMenuItem>
-                        <SidebarMenuButton asChild isActive={isActive('/dashboard')} tooltip="Dashboard">
+                        <SidebarMenuButton
+                            asChild
+                            isActive={isActive('/dashboard')}
+                            tooltip="Dashboard"
+                        >
                             <Link href="/dashboard">
                                 <LayoutGrid />
                                 <span>Dashboard</span>
@@ -145,9 +226,12 @@ export function AppSidebar() {
                         </SidebarMenuButton>
                     </SidebarMenuItem>
 
-                    {/* Tenants */}
                     <SidebarMenuItem>
-                        <SidebarMenuButton asChild isActive={isActive('/tenants')} tooltip="Tenants">
+                        <SidebarMenuButton
+                            asChild
+                            isActive={isActive('/tenants')}
+                            tooltip="Tenants"
+                        >
                             <Link href="/tenants">
                                 <Building2 />
                                 <span>Tenants</span>
@@ -155,150 +239,46 @@ export function AppSidebar() {
                         </SidebarMenuButton>
                     </SidebarMenuItem>
 
-                    {/* Employees */}
-                    <SidebarMenuItem>
-                        <SidebarMenuButton onClick={() => setEmployeesOpen(!employeesOpen)} tooltip="Employees">
-                            <Users />
-                            <span>Employees</span>
-                            <ChevronDown className={`ml-auto transition-transform ${employeesOpen ? 'rotate-180' : ''}`} />
-                        </SidebarMenuButton>
+                    {menuGroups.map((group) => {
+                        const GroupIcon = group.icon;
+                        const isOpen = !!openGroups[group.key];
 
-                        {employeesOpen && (
-                            <div className="ml-6 mt-1 space-y-1">
-                                <Link href="/employees" className={subLinkClass('/employees')}>
-                                    Employee Profile
-                                </Link>
+                        return (
+                            <SidebarMenuItem key={group.key}>
+                                <SidebarMenuButton
+                                    onClick={() =>
+                                        setOpenGroups((previous) => ({
+                                            ...previous,
+                                            [group.key]: !previous[group.key],
+                                        }))
+                                    }
+                                    tooltip={group.title}
+                                >
+                                    <GroupIcon />
+                                    <span>{group.title}</span>
+                                    <ChevronDown
+                                        className={`ml-auto transition-transform ${
+                                            isOpen ? 'rotate-180' : ''
+                                        }`}
+                                    />
+                                </SidebarMenuButton>
 
-                                <button type="button" onClick={() => setEmploymentStructureOpen(!employmentStructureOpen)} className={dropdownButtonClass}>
-                                    <span>Employment Structure</span>
-                                    <ChevronDown className={`ml-auto h-4 w-4 transition-transform ${employmentStructureOpen ? 'rotate-180' : ''}`} />
-                                </button>
-
-                                {employmentStructureOpen && (
-                                    <div className="ml-4 space-y-1">
-                                        <Link href="/employment-structure/types" className={subLinkClass('/employment-structure/types')}>Employment Types</Link>
-                                        <Link href="/employment-structure/statuses" className={subLinkClass('/employment-structure/statuses')}>Employment Statuses</Link>
-                                        <Link href="/employment-structure/job-grades" className={subLinkClass('/employment-structure/job-grades')}>Job Grades</Link>
-                                        <Link href="/employment-structure/job-levels" className={subLinkClass('/employment-structure/job-levels')}>Job Levels</Link>
-                                        <Link href="/employment-structure/positions" className={subLinkClass('/employment-structure/positions')}>Positions</Link>
+                                {isOpen && (
+                                    <div className="ml-6 mt-1 space-y-1">
+                                        {group.links.map((link) => (
+                                            <Link
+                                                key={link.href}
+                                                href={link.href}
+                                                className={subLinkClass(link.href)}
+                                            >
+                                                {link.label}
+                                            </Link>
+                                        ))}
                                     </div>
                                 )}
-
-                                <Link href="/employment-history" className={subLinkClass('/employment-history')}>
-                                    Employment History
-                                </Link>
-                            </div>
-                        )}
-                    </SidebarMenuItem>
-
-                    {/* Organization */}
-                    <SidebarMenuItem>
-                        <SidebarMenuButton onClick={() => setOrganizationOpen(!organizationOpen)} tooltip="Organization">
-                            <Building2 />
-                            <span>Organization</span>
-                            <ChevronDown className={`ml-auto transition-transform ${organizationOpen ? 'rotate-180' : ''}`} />
-                        </SidebarMenuButton>
-
-                        {organizationOpen && (
-                            <div className="ml-6 mt-1 space-y-1">
-                                <Link href="/legal-entities" className={subLinkClass('/legal-entities')}>Legal Entities</Link>
-                                <Link href="/companies" className={subLinkClass('/companies')}>Companies</Link>
-                                <Link href="/business-units" className={subLinkClass('/business-units')}>Business Units</Link>
-                                <Link href="/branches" className={subLinkClass('/branches')}>Branches</Link>
-                                <Link href="/departments" className={subLinkClass('/departments')}>Departments</Link>
-                                <Link href="/divisions" className={subLinkClass('/divisions')}>Divisions</Link>
-                                <Link href="/locations" className={subLinkClass('/locations')}>Locations</Link>
-                                <Link href="/cost-centers" className={subLinkClass('/cost-centers')}>Cost Centers</Link>
-                            </div>
-                        )}
-                    </SidebarMenuItem>
-
-                    {/* ATS */}
-                    <SidebarMenuItem>
-                        <SidebarMenuButton onClick={() => setAtsOpen(!atsOpen)} tooltip="ATS">
-                            <BriefcaseBusiness />
-                            <span>ATS</span>
-                            <ChevronDown className={`ml-auto transition-transform ${atsOpen ? 'rotate-180' : ''}`} />
-                        </SidebarMenuButton>
-
-                        {atsOpen && (
-                            <div className="ml-6 mt-1 space-y-1">
-                                <Link href="/job-requisitions" className={subLinkClass('/job-requisitions')}>Job Requisitions</Link>
-                                <Link href="/job-postings" className={subLinkClass('/job-postings')}>Job Postings</Link>
-                                <Link href="/candidates" className={subLinkClass('/candidates')}>Candidates</Link>
-                                <Link href="/candidate-contacts" className={subLinkClass('/candidate-contacts')}>Candidate Contacts</Link>
-                                <Link href="/candidate-education" className={subLinkClass('/candidate-education')}>Candidate Education</Link>
-                                <Link href="/candidate-experience" className={subLinkClass('/candidate-experience')}>Candidate Experience</Link>
-                                <Link href="/candidate-skills" className={subLinkClass('/candidate-skills')}>Candidate Skills</Link>
-                                <Link href="/applications" className={subLinkClass('/applications')}>Applications</Link>
-                                <Link href="/application-status-histories" className={subLinkClass('/application-status-histories')}>Application Status Histories</Link>
-                                <Link href="/interviews" className={subLinkClass('/interviews')}>Interviews</Link>
-                                <Link href="/interviewers" className={subLinkClass('/interviewers')}>Interviewers</Link>
-                                <Link href="/job-offers" className={subLinkClass('/job-offers')}>Job Offers</Link>
-                                <Link href="/assessments" className={subLinkClass('/assessments')}>Assessments</Link>
-                            </div>
-                        )}
-                    </SidebarMenuItem>
-
-                    {/* Onboarding */}
-                    <SidebarMenuItem>
-                        <SidebarMenuButton onClick={() => setOnboardingOpen(!onboardingOpen)} tooltip="Onboarding">
-                            <UserRoundCheck />
-                            <span>Onboarding</span>
-                            <ChevronDown className={`ml-auto transition-transform ${onboardingOpen ? 'rotate-180' : ''}`} />
-                        </SidebarMenuButton>
-
-                        {onboardingOpen && (
-                            <div className="ml-6 mt-1 space-y-1">
-                                <Link href="/onboarding-templates" className={subLinkClass('/onboarding-templates')}>Onboarding Templates</Link>
-                                <Link href="/onboarding-tasks" className={subLinkClass('/onboarding-tasks')}>Onboarding Tasks</Link>
-                                <Link href="/employee-onboardings" className={subLinkClass('/employee-onboardings')}>Employee Onboarding</Link>
-                                <Link href="/employee-onboarding-tasks" className={subLinkClass('/employee-onboarding-tasks')}>Employee Onboarding Tasks</Link>
-                            </div>
-                        )}
-                    </SidebarMenuItem>
-
-                    {/* Attendance & Shifts */}
-                    <SidebarMenuItem>
-                        <SidebarMenuButton onClick={() => setAttendanceOpen(!attendanceOpen)} tooltip="Attendance">
-                            <Clock />
-                            <span>Attendance</span>
-                            <ChevronDown className={`ml-auto transition-transform ${attendanceOpen ? 'rotate-180' : ''}`} />
-                        </SidebarMenuButton>
-
-                        {attendanceOpen && (
-                            <div className="ml-6 mt-1 space-y-1">
-                                <Link href="/attendance" className={subLinkClass('/attendance')}>Attendance</Link>
-                                <Link href="/shifts" className={subLinkClass('/shifts')}>Shift Management</Link>
-                                <Link href="/shift-assignments" className={subLinkClass('/shift-assignments')}>Employee Shift Assignment</Link>
-                                <Link href="/shift-rules" className={subLinkClass('/shift-rules')}>Shift Rules</Link>
-                                <Link href="/rosters" className={subLinkClass('/rosters')}>Shift Roster</Link>
-                                <Link href="/holiday-calendars" className={subLinkClass('/holiday-calendars')}>
-                                    <CalendarDays className="mr-2 inline h-4 w-4" />
-                                    Holiday Management
-                                </Link>
-                            </div>
-                        )}
-                    </SidebarMenuItem>
-
-                    {/* Leave Management */}
-                    <SidebarMenuItem>
-                        <SidebarMenuButton onClick={() => setLeaveOpen(!leaveOpen)} tooltip="Leave Management">
-                            <CalendarCheck />
-                            <span>Leave Management</span>
-                            <ChevronDown className={`ml-auto transition-transform ${leaveOpen ? 'rotate-180' : ''}`} />
-                        </SidebarMenuButton>
-
-                        {leaveOpen && (
-                            <div className="ml-6 mt-1 space-y-1">
-                                <Link href="/leave-types" className={subLinkClass('/leave-types')}>Leave Types</Link>
-                                <Link href="/leave-policies" className={subLinkClass('/leave-policies')}>Leave Policies</Link>
-                                <Link href="/leave-policy-rules" className={subLinkClass('/leave-policy-rules')}>Leave Policy Rules</Link>
-                                <Link href="/leave-balances" className={subLinkClass('/leave-balances')}>Leave Balances</Link>
-                                <Link href="/leave-requests" className={subLinkClass('/leave-requests')}>Leave Requests</Link>
-                            </div>
-                        )}
-                    </SidebarMenuItem>
+                            </SidebarMenuItem>
+                        );
+                    })}
                 </SidebarMenu>
             </SidebarContent>
 

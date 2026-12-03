@@ -65,6 +65,25 @@ use App\Http\Controllers\LeavePolicyRuleController;
 use App\Http\Controllers\LeaveBalanceController;
 use App\Http\Controllers\LeaveRequestController;
 use App\Http\Controllers\LeaveRequestDayController;
+use App\Http\Controllers\DocumentTypeController;
+use App\Http\Controllers\DocumentManagement\EmployeeDocumentController;
+use App\Http\Controllers\Payroll\PayrollPeriodController;
+use App\Http\Controllers\Payroll\PayrollRuleSetController;
+use App\Http\Controllers\Payroll\SalaryComponentController;
+use App\Http\Controllers\Payroll\SalaryStructureController;
+use App\Http\Controllers\Payroll\EmployeeSalaryAssignmentController;
+use App\Http\Controllers\Payroll\EmployeeSalaryComponentController;
+use App\Http\Controllers\Payroll\PayrollRunController;
+use App\Http\Controllers\Payroll\PayrollEmployeeController;
+use App\Http\Controllers\Payroll\PayrollAdjustmentController;
+use App\Http\Controllers\Payroll\PayslipController;
+use App\Http\Controllers\Payroll\SalaryAdvanceController;
+use App\Http\Controllers\Payroll\SalaryAdvanceRepaymentController;
+use App\Http\Controllers\AssetCategoryController;
+use App\Http\Controllers\AssetController;
+use App\Http\Controllers\AssetAssignmentController;
+use App\Http\Controllers\AssetMaintenanceController;
+use App\Http\Controllers\EmployeeLoanController;
 use App\Http\Middleware\EnsureTeamMembership;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
@@ -1110,7 +1129,7 @@ Route::middleware(['auth'])->group(function () {
     ]);
 
 
-    Route::middleware(['auth'])->group(function () {
+    // Attendance Management
     Route::get('/attendance', [AttendanceController::class, 'index'])
         ->name('attendance.index');
 
@@ -1119,9 +1138,8 @@ Route::middleware(['auth'])->group(function () {
 
     Route::post('/attendance/check-out', [AttendanceController::class, 'checkOut'])
         ->name('attendance.check-out');
-});
 
-// Shift Management
+    // Shift Management
 Route::get('/shifts', [ShiftController::class, 'index'])
     ->name('shifts.index');
 
@@ -1133,8 +1151,6 @@ Route::put('/shifts/{shift}', [ShiftController::class, 'update'])
 
 Route::delete('/shifts/{shift}', [ShiftController::class, 'destroy'])
     ->name('shifts.destroy');
-});
-
 
     // Employee Shift Assignments
     Route::get('/shift-assignments', [
@@ -1204,7 +1220,6 @@ Route::delete('/holidays/{holiday}', [HolidayController::class, 'destroy'])
 
 
     // Leave Management
-Route::middleware(['auth'])->group(function () {
     Route::resource('leave-types', LeaveTypeController::class)
         ->except(['create', 'show', 'edit']);
 
@@ -1235,5 +1250,188 @@ Route::middleware(['auth'])->group(function () {
         ->name('leave-request-days.update');
     Route::delete('leave-request-days/{leaveRequestDay}', [LeaveRequestDayController::class, 'destroy'])
         ->name('leave-request-days.destroy');
+
+
+    // Employee Documents Management
+
+    Route::resource('document-types', DocumentTypeController::class)
+        ->except(['create', 'show', 'edit']);
+
+    Route::resource('employee-documents', EmployeeDocumentController::class)
+        ->only(['index', 'store', 'destroy']);
+
+    Route::post(
+        'employee-documents/{employeeDocument}/verify',
+        [EmployeeDocumentController::class, 'verify']
+    )->name('employee-documents.verify');
+
+    Route::post(
+        'employee-documents/{employeeDocument}/reject',
+        [EmployeeDocumentController::class, 'reject']
+    )->name('employee-documents.reject');
+
+    Route::get(
+        'employee-documents/{employeeDocument}/download',
+        [EmployeeDocumentController::class, 'download']
+    )->name('employee-documents.download');
+ 
+    /*
+    |--------------------------------------------------------------------------
+    | Payroll Management
+    |--------------------------------------------------------------------------
+    */
+
+    Route::prefix('payroll')
+        ->name('payroll.')
+        ->group(function () {
+
+            // Payroll Periods
+            Route::resource('periods', PayrollPeriodController::class);
+
+            // Payroll Rule Sets
+            Route::resource('rule-sets', PayrollRuleSetController::class)
+                ->parameters(['rule-sets' => 'payrollRuleSet']);
+
+            // Salary Components
+            Route::resource('salary-components', SalaryComponentController::class)
+                ->parameters(['salary-components' => 'salaryComponent']);
+
+            // Salary Structures
+            Route::resource('salary-structures', SalaryStructureController::class)
+                ->parameters(['salary-structures' => 'salaryStructure']);
+
+            // Employee Salary Assignments
+            Route::resource('employee-salary-assignments', EmployeeSalaryAssignmentController::class);
+
+            // Employee Salary Components
+            Route::resource('employee-salary-components', EmployeeSalaryComponentController::class)
+                ->parameters(['employee-salary-components' => 'employeeSalaryComponent']);
+
+            // Payroll Runs
+            Route::resource('runs', PayrollRunController::class);
+            Route::post('/runs/{payrollRun}/calculate', [PayrollRunController::class, 'calculate'])
+                ->name('runs.calculate');
+            Route::post('/runs/{payrollRun}/submit-review', [PayrollRunController::class, 'submitForReview'])
+                ->name('runs.submit-review');
+            Route::post('/runs/{payrollRun}/approve', [PayrollRunController::class, 'approve'])
+                ->name('runs.approve');
+            Route::post('/runs/{payrollRun}/lock', [PayrollRunController::class, 'lock'])
+                ->name('runs.lock');
+            Route::post('/runs/{payrollRun}/mark-paid', [PayrollRunController::class, 'markPaid'])
+                ->name('runs.mark-paid');
+            Route::post('/runs/{payrollRun}/generate-payslips', [PayslipController::class, 'generate'])
+                ->name('runs.generate-payslips');
+
+            // Payroll Employees - View Only
+            Route::resource('employees', PayrollEmployeeController::class)
+                ->only(['index', 'show']);
+
+            // Payroll Adjustments
+            Route::resource('adjustments', PayrollAdjustmentController::class);
+
+            // Payslips - View Only
+            Route::resource('payslips', PayslipController::class)
+                ->only(['index', 'show']);
+
+            // Salary Advances
+            Route::resource('salary-advances', SalaryAdvanceController::class);
+
+            // Salary Advance Repayments - View Only
+            Route::resource('salary-advance-repayments', SalaryAdvanceRepaymentController::class)
+                ->only(['index', 'show']);
+        });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Employee Loans
+    |--------------------------------------------------------------------------
+    */
+
+    Route::prefix('loans')
+        ->name('loans.')
+        ->group(function () {
+            Route::get('/', [EmployeeLoanController::class, 'index'])
+                ->name('index');
+
+            Route::post('/', [EmployeeLoanController::class, 'store'])
+                ->name('store');
+
+            Route::put('/{employeeLoan}', [EmployeeLoanController::class, 'update'])
+                ->name('update');
+
+            Route::delete('/{employeeLoan}', [EmployeeLoanController::class, 'destroy'])
+                ->name('destroy');
+        });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Asset Management
+    |--------------------------------------------------------------------------
+    | Assets are kept outside the Payroll route prefix.
+    | URLs: /assets, /assets/categories, /assets/assignments
+    */
+
+    Route::prefix('assets')
+        ->name('assets.')
+        ->group(function () {
+
+            // Asset Categories
+            Route::get('/categories', [AssetCategoryController::class, 'index'])
+                ->name('categories.index');
+
+            Route::post('/categories', [AssetCategoryController::class, 'store'])
+                ->name('categories.store');
+
+            Route::put('/categories/{assetCategory}', [AssetCategoryController::class, 'update'])
+                ->name('categories.update');
+
+            Route::delete('/categories/{assetCategory}', [AssetCategoryController::class, 'destroy'])
+                ->name('categories.destroy');
+
+            // Asset Maintenance
+            Route::get('/maintenance', [AssetMaintenanceController::class, 'index'])
+                ->name('maintenance.index');
+
+            Route::post('/maintenance', [AssetMaintenanceController::class, 'store'])
+                ->name('maintenance.store');
+
+            Route::put('/maintenance/{assetMaintenance}', [AssetMaintenanceController::class, 'update'])
+                ->name('maintenance.update');
+
+            Route::delete('/maintenance/{assetMaintenance}', [AssetMaintenanceController::class, 'destroy'])
+                ->name('maintenance.destroy');
+
+            // Assets
+            Route::get('/', [AssetController::class, 'index'])
+                ->name('index');
+
+            Route::post('/', [AssetController::class, 'store'])
+                ->name('store');
+
+            Route::put('/{asset}', [AssetController::class, 'update'])
+                ->name('update');
+
+            Route::delete('/{asset}', [AssetController::class, 'destroy'])
+                ->name('destroy');
+
+            // Asset Assignments
+            Route::get('/assignments', [AssetAssignmentController::class, 'index'])
+                ->name('assignments.index');
+
+            Route::post('/assignments', [AssetAssignmentController::class, 'store'])
+                ->name('assignments.store');
+
+            Route::put('/assignments/{assetAssignment}/return', [
+                AssetAssignmentController::class,
+                'returnAsset',
+            ])->name('assignments.return');
+
+
+            
+
+            
+        });
+
 });
+
 require __DIR__.'/settings.php';

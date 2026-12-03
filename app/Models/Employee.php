@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Employee extends Model
 {
@@ -31,6 +33,12 @@ class Employee extends Model
         'confirmation_date' => 'date',
         'termination_date' => 'date',
     ];
+
+    // User relationship
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 
     public function tenant()
     {
@@ -135,5 +143,10 @@ class Employee extends Model
     public function certifications()
     {
         return $this->hasMany(EmployeeCertification::class);
+    }
+
+    public function documents(): HasMany
+    {
+        return $this->hasMany(EmployeeDocument::class);
     }
 }
